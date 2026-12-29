@@ -26,7 +26,7 @@ export const en = {
                 "Let's discuss how I can contribute to your challenges !",
         },
         firstname: "Bernard",
-        lastname: "TRAORÉ",
+        lastname: "T.",
         job: "Software Engineer",
         status: "Open to work",
         mobility: "France-wide",
@@ -115,6 +115,14 @@ export const en = {
                     description:
                         "The Ethical Architect is a modern, professional website dedicated to micro-entrepreneurship, designed to showcase expertise, inspire trust, and convert visitors into clients.",
                 },
+                12: {
+                    description:
+                        "The modern website of your partner, GLOBAL TRADE PARTNERS, experts in import-export consulting, assistance, and management.",
+                },
+                13: {
+                    description:
+                        "The showcase of your advisor for administrative procedures for foreigners in France (CV, residence permit application, business creation, etc.)",
+                }
             },
         },
     },

@@ -114,6 +114,14 @@ export const fr = {
                     description:
                         "Ethical Architect est un site web moderne et professionnel dédié à la micro-entreprise, conçu pour mettre en valeur l'expertise, inspirer confiance et convertir les visiteurs en clients.",
                 },
+                12: {
+                    description:
+                        "Le site web moderne de votre partenaire, GLOBAL TRADE PARTNERS, expert en conseil, assistance et gestion import-export.",
+                },
+                13: {
+                    description:
+                        "La vitrine de votre conseiller en démarches administratives pour étrangers en France (CV, demande de titre de séjour, création d'entreprise...)",
+                },
             },
         },
     },
