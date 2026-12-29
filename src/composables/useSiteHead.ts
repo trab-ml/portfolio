@@ -1,3 +1,5 @@
+
+import { computed, unref } from "vue";
 import { useHead, useSeoMeta } from "@unhead/vue";
 import {
     useSchemaOrg,
@@ -7,36 +9,82 @@ import {
 } from "@unhead/schema-org/vue";
 import { useI18n } from "vue-i18n";
 
-export function useSiteHead(titleKey: string, descriptionKey: string) {
-    const { t } = useI18n();
-    const JOB_TITLE = () => t(titleKey);
-    const DESCRIPTION = () => t(descriptionKey);
-    const SITE_URL = t('footer.contact.websiteUrl');
-    const AUTHOR_NAME = t('footer.contact.author');
-    const LINKEDIN_URL = t('footer.contact.linkedin');
-    const OG_IMAGE = `${SITE_URL}portfolio-homepage.png`;
+interface SiteHeadOptions {
+    canonicalPath?: string;
+    noIndex?: boolean;
+}
+
+export function useSiteHead(
+    titleKey: string,
+    descriptionKey: string,
+    options: SiteHeadOptions = {},
+) {
+    const { t, locale } = useI18n();
+
+    const SITE_URL = "https://trab-ml.github.io/portfolio/";
+    const SITE_NAME = "Bernard T. - Portfolio";
+
+    const title = computed(() => t(titleKey));
+    const description = computed(() => t(descriptionKey));
+
+    const authorName = computed(() =>
+        t("footer.contact.author"),
+    );
+
+    const linkedinUrl = computed(() =>
+        t("footer.contact.linkedin"),
+    );
+
+    const currentLocale = computed(() => locale.value);
+    const language = computed(() =>
+        currentLocale.value.split("-")[0],
+    );
+
+    const ogLocale = computed(() =>
+        currentLocale.value.replace("-", "_"),
+    );
+
+    const canonicalUrl = computed(() => {
+        const path = options.canonicalPath ?? "";
+
+        return new URL(
+            path.replace(/^\/+/, ""),
+            SITE_URL,
+        ).toString();
+    });
+
+    const ogImage = computed(
+        () => new URL("portfolio-homepage.png", SITE_URL).toString(),
+    );
+
+    const robots = computed(() =>
+        options.noIndex
+            ? "noindex,nofollow"
+            : "index,follow",
+    );
 
     useHead({
         htmlAttrs: {
-            lang: "fr",
+            lang: language,
             "data-theme": "light",
         },
 
         link: [
             {
                 rel: "canonical",
-                href: SITE_URL,
+                href: canonicalUrl,
             },
         ],
 
         meta: [
             {
                 name: "google-site-verification",
-                content: "5hKM7mYyRjYLtipo8mCPd_1Y9ybCIBMir08xHnlD7QY",
+                content:
+                    "5hKM7mYyRjYLtipo8mCPd_1Y9ybCIBMir08xHnlD7QY",
             },
             {
                 name: "robots",
-                content: "index,follow",
+                content: robots,
             },
             {
                 name: "referrer",
@@ -46,46 +94,45 @@ export function useSiteHead(titleKey: string, descriptionKey: string) {
     });
 
     useSeoMeta({
-        title: JOB_TITLE,
-
-        description: DESCRIPTION,
+        title,
+        description,
 
         ogType: "website",
-        ogLocale: "fr_FR",
-        ogUrl: SITE_URL,
-        ogSiteName: "Portfolio",
-        ogTitle: JOB_TITLE,
-        ogDescription: DESCRIPTION,
-        ogImage: OG_IMAGE,
+        ogLocale,
+        ogUrl: canonicalUrl,
+        ogSiteName: SITE_NAME,
+        ogTitle: title,
+        ogDescription: description,
+        ogImage,
         ogImageWidth: 1200,
         ogImageHeight: 630,
         ogImageType: "image/png",
-        ogImageAlt: JOB_TITLE,
+        ogImageAlt: title,
 
         twitterCard: "summary_large_image",
-        twitterTitle: JOB_TITLE,
-        twitterDescription: DESCRIPTION,
-        twitterImage: OG_IMAGE,
+        twitterTitle: title,
+        twitterDescription: description,
+        twitterImage: ogImage,
+        twitterImageAlt: title,
     });
 
     useSchemaOrg([
         defineWebSite({
             "@id": `${SITE_URL}#website`,
             url: SITE_URL,
-            name: "Portfolio",
-            description: DESCRIPTION,
-            inLanguage: "fr-FR",
+            name: SITE_NAME,
+            inLanguage: currentLocale,
             publisher: {
                 "@id": `${SITE_URL}#person`,
             },
         }),
 
         defineWebPage({
-            "@id": `${SITE_URL}#webpage`,
-            url: SITE_URL,
-            name: JOB_TITLE,
-            description: DESCRIPTION,
-            inLanguage: "fr-FR",
+            "@id": computed(() => `${canonicalUrl.value}#webpage`),
+            url: canonicalUrl,
+            name: title,
+            description,
+            inLanguage: currentLocale,
             isPartOf: {
                 "@id": `${SITE_URL}#website`,
             },
@@ -96,11 +143,11 @@ export function useSiteHead(titleKey: string, descriptionKey: string) {
 
         definePerson({
             "@id": `${SITE_URL}#person`,
-            name: AUTHOR_NAME,
+            name: authorName,
             url: SITE_URL,
-            image: OG_IMAGE,
-            jobTitle: JOB_TITLE,
-            sameAs: [LINKEDIN_URL],
+            image: ogImage,
+            jobTitle: "Ingénieur Logiciel",
+            sameAs: [linkedinUrl],
         }),
     ]);
 }
